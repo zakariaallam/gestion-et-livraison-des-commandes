@@ -1,6 +1,6 @@
-docker-compose.yml
-/node_modules
 000-default.conf
-/FrontEnd/node_modules
-/FrontEnd/package-lock.json
-/FrontEnd/postcss.config.js
+node_modules/
+FrontEnd/node_modules
+FrontEnd/package-lock.json
+FrontEnd/postcss.config.json
+docker-compose.yml

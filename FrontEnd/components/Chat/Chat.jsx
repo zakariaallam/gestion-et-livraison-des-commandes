@@ -1,6 +1,29 @@
-import React from "react";
+import React, {useState,useEffect,useRef} from "react";
 
 function Chat(){
+    const [messages,setMessages] = useState([]);
+    const ws = useRef(null);
+
+    useEffect(()=>{
+        ws.current = new WebSocket("ws://localhost:8080")
+        ws.current.onmessage = (event) =>{
+            setMessages((prev) => [...prev,event.data])
+        };
+
+        return () =>{
+            ws.current.close()
+        }
+    },[])
+
+    const sendMessage = (e) =>{
+        e.preventDefault()
+
+        const input = document.getElementById("messageInput")
+        if(!input.value.trim()) return;
+
+        ws.current.send(input.value)
+        input.value = ""
+    }
     return (
         <>
           {/* <!-- Navigation --> */}
@@ -86,48 +109,26 @@ function Chat(){
                     
                     {/* <!-- Messages --> */}
                     <div className="flex-1 overflow-y-auto p-4 bg-gray-50 space-y-4">
-                        <div className="flex items-start space-x-2">
+                        {messages.map((msg,idx)=>(
+
+                        <div className="flex items-start space-x-2" key={idx}>
                             <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
                                 <i className="fas fa-user text-indigo-600 text-xs"></i>
                             </div>
                             <div className="flex-1">
                                 <div className="bg-white rounded-lg p-3 shadow-sm">
-                                    <p className="text-sm text-gray-800">Bonjour, j'ai bien reçu votre commande. Je serai là dans environ 30 minutes.</p>
+                                    <p className="text-sm text-gray-800">{msg}</p>
                                 </div>
                                 <p className="text-xs text-gray-500 mt-1">14:25</p>
                             </div>
                         </div>
+                        ))}
                         
-                        <div className="flex items-start space-x-2 justify-end">
-                            <div className="flex-1 flex justify-end">
-                                <div>
-                                    <div className="bg-indigo-600 text-white rounded-lg p-3 shadow-sm">
-                                        <p className="text-sm">Parfait, merci ! Je serai disponible.</p>
-                                    </div>
-                                    <p className="text-xs text-gray-500 mt-1 text-right">14:26</p>
-                                </div>
-                            </div>
-                            <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center flex-shrink-0">
-                                <i className="fas fa-user text-gray-600 text-xs"></i>
-                            </div>
-                        </div>
-                        
-                        <div className="flex items-start space-x-2">
-                            <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0">
-                                <i className="fas fa-user text-indigo-600 text-xs"></i>
-                            </div>
-                            <div className="flex-1">
-                                <div className="bg-white rounded-lg p-3 shadow-sm">
-                                    <p className="text-sm text-gray-800">J'arrive dans 5 minutes. Pouvez-vous me donner l'adresse exacte ?</p>
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1">14:28</p>
-                            </div>
-                        </div>
                     </div>
                     
                     {/* <!-- Zone de saisie --> */}
                     <div className="p-4 border-t bg-white">
-                        <form id="chatForm" className="flex items-center space-x-2">
+                        <form id="chatForm" onClick= {sendMessage} className="flex items-center space-x-2">
                             <button type="button" className="p-2 text-gray-600 hover:text-indigo-600">
                                 <i className="fas fa-paperclip"></i>
                             </button>

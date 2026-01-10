@@ -42,4 +42,32 @@ class CrudGeneric {
         $stmt->execute();
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
+
+    public function getAllById($id,$pk){
+        $sql = "SELECT * FROM $this->tableName WHERE $pk = :$pk and deleted_at IS NULL";
+        $stmt = Database::connexion()->prepare($sql);
+        $stmt->bindParam("$pk",$id);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+    public function getAllByIdSimple($id,$pk){
+        $sql = "SELECT * FROM $this->tableName WHERE $pk = :$pk ";
+        $stmt = Database::connexion()->prepare($sql);
+        $stmt->bindParam("$pk",$id);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function Delete($id){
+        $sql = "DELETE FROM $this->tableName WHERE id = :id";
+        $stmt = Database::connexion()->prepare($sql);
+        $stmt->bindParam("id",$id);
+        $stmt->execute();
+    }
+    public function SoftDelete($id){
+        $sql = "UPDATE $this->tableName SET  deleted_at = NOW() WHERE id = :id";
+        $stmt = Database::connexion()->prepare($sql);
+        $stmt->bindParam("id",$id);
+        $stmt->execute();
+    }
 }

@@ -16,6 +16,10 @@ class AuthService {
          return ['success'=> false , "message" => "email not fond please Inscret"];
        }
 
+       if(!password_verify($data['password'], $user['password'])){
+      return ["success"=>false,"message"=>"Wrong password"];
+   }
+
        return ['success'=> true , "user" => $user];
     }
 
@@ -27,6 +31,8 @@ class AuthService {
        if($this->AuthRepo->getByEmail($data['email'])){
          return ['success'=> false , "message" => "email exite"];
        }
+
+       $data['password'] = password_hash($data['password'], PASSWORD_DEFAULT);
 
        $this->AuthRepo->Create($data);
        return ["success" => true];

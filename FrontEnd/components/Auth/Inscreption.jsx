@@ -27,6 +27,7 @@ function Inscreption() {
           "Content-Type": "application/json"
         },
         body : JSON.stringify({name,email,password,role}),
+        credentials: "include"
       });
       // console.log(JSON.stringify({fullName,email,password,phone,role}));
        const data = await respons.json();

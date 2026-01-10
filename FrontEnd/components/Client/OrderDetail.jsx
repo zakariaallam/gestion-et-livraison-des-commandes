@@ -1,6 +1,32 @@
-import React from "react";
+import React, {useEffect,useState} from "react";
+import { useParams } from "react-router-dom";
 
 function CommandeDetail(){
+    const {id} = useParams()
+    const [listCommand, setLisatCommand] = useState({})
+    useEffect(()=>{
+        const getComand = async () =>{
+        try{
+            const respons = await fetch(`/api/client/imformation-commandes/${id}`,{
+                credentials: "include"
+            });
+
+            if (!respons.ok) {
+                console.error("Commande non trouvée ou erreur serveur");
+                return;
+            }
+            const data = await respons.json()
+            if(data.success){
+                alert("true")
+                setLisatCommand(data.data)
+            }
+        }
+        catch(e){
+            console.log(e)
+        }
+    }
+    getComand();
+    },[])
     return (
         <>
         {/* <!-- Navigation --> */}
@@ -61,7 +87,7 @@ function CommandeDetail(){
                     <div className="space-y-4">
                         <div className="flex justify-between py-2 border-b">
                             <span className="text-gray-600">Description</span>
-                            <span className="text-gray-800 font-medium">Colis fragile - Électronique</span>
+                            <span className="text-gray-800 font-medium">{listCommand.description}</span>
                         </div>
                         <div className="flex justify-between py-2 border-b">
                             <span className="text-gray-600">Type de colis</span>

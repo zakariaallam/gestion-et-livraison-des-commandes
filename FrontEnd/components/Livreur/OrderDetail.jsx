@@ -1,6 +1,57 @@
-import React from 'react';
+import React , {useState,useEffect} from 'react';
+import { useParams } from "react-router-dom";
 
 function OrderDetail(){
+    const [price,setprice] = useState()
+    const [vehicle_type,setvehicle_type] = useState("");
+    const [estimated_time,setestimated_time] = useState("");
+    const [options, setoptions] = useState()
+    const {id} = useParams()
+    const [myOffers,setMyListOffer] = useState([])
+
+    const submitOffer = async(e) =>{
+        e.preventDefault()
+        try{
+            const respons = await fetch("http://localhost/api/livreur/send-offer",{
+                method : "POST",
+                headers : {
+                    "content-type": "application/json"
+                },
+                body : JSON.stringify({price,vehicle_type,estimated_time,options,"commande_id":id}),
+                credentials : "include"
+            })
+
+            const data = await respons.json()
+
+            if(data.success){
+                alert("create")
+            }
+        }
+        catch(e){
+            alert(e)
+        }
+    }
+
+    useEffect(()=>{
+        const getMyOffers = async () =>{
+            try{
+                const respons = await fetch("http://localhost/api/livreur/get-my-offers",{
+                    method : "GET",
+                    credentials : "include"
+                })
+
+                const data = await respons.json()
+
+                if(data.success){
+                    console.log("success")
+                    setMyListOffer(data.data)
+                }
+            }catch(e){
+                alert(e)
+            }
+        }
+        getMyOffers()
+    },[])
     return (
         <>
           {/* <!-- Navigation --> */}
@@ -17,7 +68,7 @@ function OrderDetail(){
                     <div className="relative">
                         <select id="dashboardSelector" className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 text-sm">
                             <option value="client">Dashboard Client</option>
-                            <option value="livreur" selected>Dashboard Livreur</option>
+                            <option value="livreur" >Dashboard Livreur</option>
                             <option value="admin">Dashboard Admin</option>
                         </select>
                     </div>
@@ -139,17 +190,21 @@ function OrderDetail(){
                 {/* <!-- Mon offre --> */}
                 <div className="bg-white rounded-lg shadow p-6">
                     <h3 className="text-xl font-bold text-gray-800 mb-4">Envoyer une offre</h3>
-                    <form id="offerForm" className="space-y-4">
+                    <form id="offerForm" className="space-y-4" onSubmit={submitOffer}>
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Prix (€)</label>
                             <input type="number" name="prix" step="0.01" min="0" required
+                                    value = {price}
+                                    onChange = {(e)=>setprice(parseFloat(e.target.value))}
                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
                                    placeholder="45.00"/>
                         </div>
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Durée estimée</label>
                             <select name="duree" required
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" defautlValue="60">
+                                    value = {estimated_time}
+                                    onChange = {(e)=>setestimated_time(e.target.value)}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
                                 <option value="">Sélectionnez</option>
                                 <option value="30">30 minutes</option>
                                 <option value="60">1 heure</option>
@@ -161,7 +216,9 @@ function OrderDetail(){
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Type de véhicule</label>
                             <select name="vehicule" required
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500" defautlValue="moto">
+                                   value = {vehicle_type}
+                                   onChange = {(e)=> setvehicle_type(e.target.value)}
+                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500">
                                 <option value="">Sélectionnez</option>
                                 <option value="velo">Vélo</option>
                                 <option value="moto">Moto</option>
@@ -173,15 +230,15 @@ function OrderDetail(){
                             <label className="block text-sm font-medium text-gray-700 mb-2">Options</label>
                             <div className="space-y-2">
                                 <label className="flex items-center">
-                                    <input type="checkbox" name="options[]" value="express" className="rounded border-gray-300 text-indigo-600"/>
+                                    <input type="checkbox" name="options[]" value="express"  onChange ={(e)=> setoptions(e.target.value)} className="rounded border-gray-300 text-indigo-600"/>
                                     <span className="ml-2 text-sm text-gray-700">Express</span>
                                 </label>
                                 <label className="flex items-center">
-                                    <input type="checkbox" name="options[]" value="fragile" className="rounded border-gray-300 text-indigo-600"/>
+                                    <input type="checkbox" name="options[]" value="fragile"  onChange ={(e)=> setoptions(e.target.value)} className="rounded border-gray-300 text-indigo-600"/>
                                     <span className="ml-2 text-sm text-gray-700">Fragile</span>
                                 </label>
                                 <label className="flex items-center">
-                                    <input type="checkbox" name="options[]" value="assurance" className="rounded border-gray-300 text-indigo-600"/>
+                                    <input type="checkbox" name="options[]" value="assurance"  onChange ={(e)=> setoptions(e.target.value)} className="rounded border-gray-300 text-indigo-600"/>
                                     <span className="ml-2 text-sm text-gray-700">Assurance</span>
                                 </label>
                             </div>
@@ -193,30 +250,32 @@ function OrderDetail(){
                 </div>
 
                 {/* <!-- Mon offre actuelle (si existe) --> */}
-                <div className="bg-indigo-50 rounded-lg shadow p-6 border border-indigo-200">
+                {myOffers.map((offer)=>(
+                     <div key={offer.id} className="bg-indigo-50 rounded-lg shadow p-6 border border-indigo-200">
                     <h3 className="text-lg font-bold text-gray-800 mb-3">Mon offre</h3>
                     <div className="space-y-2 text-sm">
                         <div className="flex justify-between">
                             <span className="text-gray-600">Prix:</span>
-                            <span className="font-semibold text-gray-800">45€</span>
+                            <span className="font-semibold text-gray-800">{offer.price}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-gray-600">Durée:</span>
-                            <span className="font-semibold text-gray-800">2h</span>
+                            <span className="font-semibold text-gray-800">{offer.estimated_time}</span>
                         </div>
                         <div className="flex justify-between">
                             <span className="text-gray-600">Véhicule:</span>
-                            <span className="font-semibold text-gray-800">Camionnette</span>
+                            <span className="font-semibold text-gray-800">{offer.vehicle_type}</span>
                         </div>
                         <div className="mt-3">
-                            <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">Express</span>
-                            <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs ml-1">Fragile</span>
+                            <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">{offer.options}</span>
+                            {/* <span className="px-2 py-1 bg-purple-100 text-purple-800 rounded text-xs ml-1">Fragile</span> */}
                         </div>
                         <button className="mt-4 w-full px-4 py-2 border border-indigo-600 text-indigo-600 rounded-lg hover:bg-indigo-100 transition text-sm">
                             Modifier l'offre
                         </button>
                     </div>
                 </div>
+                ))}
             </div>
         </div>
     </div>

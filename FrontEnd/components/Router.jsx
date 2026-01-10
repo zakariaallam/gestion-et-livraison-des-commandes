@@ -24,12 +24,12 @@ function App() {
 
           {/* <Route element={<ProtectedRoute role="client" />}> */}
             <Route path="/client" element={<ClientDashboard />} />
-            <Route path="/client/commande-detail" element={<CommandeDetail/>}/>
+            <Route path="/client/commande-detail/:id" element={<CommandeDetail/>}/>
           {/* </Route> */}
 
           {/* <Route element={<ProtectedRoute role="livreur" />}> */}
             <Route path="/livreur" element={<LivreurDashboard />} />
-            <Route path="/livreur/order-detail" element={<OrderDetail/>}/>
+            <Route path="/livreur/order-detail/:id" element={<OrderDetail/>}/>
             <Route path="/livreur/order-en-cour" element={<OrderEnCour/>}/>
           {/* </Route> */}
 
